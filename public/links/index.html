@@ -128,9 +128,101 @@
   }
   .swatch:hover { transform: scale(1.15); }
   .swatch[aria-pressed="true"] { border-color: #fff; transform: scale(1.15); }
+  /* Waitlist: three picks, then an email. Sits above the link stack. */
+  .wait {
+    width: 100%;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 20px 18px;
+    border-radius: 22px;
+    background: rgba(5, 3, 15, 0.5);
+    border: 1px solid color-mix(in srgb, var(--light) 60%, transparent);
+    box-shadow: 0 0 46px color-mix(in srgb, var(--flare) 34%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .wait__eyebrow { margin: 0; font-size: 10px; font-weight: 700; letter-spacing: 0.24em; text-transform: uppercase; color: var(--light); }
+  .wait__title { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 500; font-size: 1.5rem; line-height: 1.15; }
+  .picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    padding: 15px 4px 14px;
+    border-radius: 14px;
+    font: inherit;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.26);
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+  @media (hover: hover) {
+    .pick:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.7); }
+  }
+  .pick::before {
+    content: "";
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.55);
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pick[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--light) 24%, rgba(5, 3, 15, 0.2));
+    border-color: var(--light);
+  }
+  .pick[aria-pressed="true"]::before {
+    background: var(--light);
+    border-color: var(--light);
+    box-shadow: 0 0 14px var(--light);
+  }
+  .pick__name { font-size: clamp(8px, 2.5vw, 10px); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  .wait__form { display: flex; gap: 8px; }
+  .wait__form[hidden] { display: none; }
+  .wait__email {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 18px;
+    border-radius: 999px;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--ink);
+    background: rgba(5, 3, 15, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+  }
+  .wait__email::placeholder { color: rgba(251, 246, 255, 0.55); font-style: italic; }
+  .wait__email:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .wait__go {
+    flex: none;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #05030f;
+    background: var(--light);
+    cursor: pointer;
+  }
+  .wait__go[disabled] { opacity: 0.6; cursor: default; }
+  .wait__trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .wait__note { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.02rem; color: var(--ink-soft); }
+  .wait__note a { color: var(--light); }
+  .wait.is-done .picks .pick { cursor: default; pointer-events: none; }
+  .wait.is-done .pick:not([aria-pressed="true"]) { opacity: 0.45; }
+  @media (max-width: 350px) {
+    .wait { padding: 18px 14px 16px; }
+    .wait__form { flex-direction: column; }
+    .wait__go { padding: 14px 18px; }
+  }
   button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) {
-    .swatch, .link { transition: none; }
+    .swatch, .link, .pick, .pick::before { transition: none; }
   }
 </style>
 </head>
@@ -142,6 +234,22 @@
     <h1>Surgalxy</h1>
     <p class="line">Worlds of awe, cosmic and mythic.</p>
   </header>
+
+  <section class="wait" id="waitlist" aria-labelledby="waitTitle">
+    <p class="wait__eyebrow">Coming next</p>
+    <h2 class="wait__title" id="waitTitle">What do you want first?</h2>
+    <div class="picks" role="group" aria-label="Pick any you want">
+      <button class="pick" type="button" data-pick="prints" aria-pressed="false"><span class="pick__name">Prints</span></button>
+      <button class="pick" type="button" data-pick="tshirts" aria-pressed="false"><span class="pick__name">T-shirts</span></button>
+      <button class="pick" type="button" data-pick="hoodies" aria-pressed="false"><span class="pick__name">Hoodies</span></button>
+    </div>
+    <form class="wait__form" id="waitForm" hidden novalidate>
+      <input class="wait__email" id="waitEmail" type="email" name="email" inputmode="email" autocomplete="email" placeholder="your@email.com" aria-label="Your email" required>
+      <input class="wait__trap" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="wait__go" id="waitGo" type="submit">Tell me first</button>
+    </form>
+    <p class="wait__note" id="waitNote" role="status" aria-live="polite">Tap any you want.</p>
+  </section>
 
   <nav class="links" aria-label="Surgalxy links">
     <a class="link" href="https://www.instagram.com/surgalxy/" target="_blank" rel="noopener"><span class="link__name">Instagram</span><span class="link__sub">@surgalxy</span></a>
@@ -159,6 +267,99 @@
     <div class="skies__list" id="skyList"></div>
   </div>
 </main>
+
+<script>
+/* Waitlist. Each sign-up is sent through the site's existing EmailJS service,
+   so it lands in the Surgalxy inbox with a subject starting "Waitlist:".
+   To move to a mailing-list provider later, change WAITLIST and send(). */
+(function () {
+  var WAITLIST = {
+    endpoint: 'https://api.emailjs.com/api/v1.0/email/send',
+    service: 'surgalxywebservice',
+    template: 'template_sjur4zg',
+    key: 'R0oUn5ViLJH7z6_B2'
+  };
+  var LABEL = { prints: 'Prints', tshirts: 'T-shirts', hoodies: 'Hoodies' };
+  var box = document.getElementById('waitlist');
+  var form = document.getElementById('waitForm');
+  var email = document.getElementById('waitEmail');
+  var go = document.getElementById('waitGo');
+  var note = document.getElementById('waitNote');
+  var picks = Array.prototype.slice.call(box.querySelectorAll('.pick'));
+  var idle = 'One email when it is ready. Nothing else.';
+
+  function chosen() {
+    return picks.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })
+                .map(function (b) { return b.getAttribute('data-pick'); });
+  }
+  function done(list) {
+    picks.forEach(function (b) {
+      b.setAttribute('aria-pressed', list.indexOf(b.getAttribute('data-pick')) >= 0 ? 'true' : 'false');
+      b.disabled = true;
+    });
+    box.classList.add('is-done');
+    form.hidden = true;
+    note.textContent = 'You are on the list. You will hear first.';
+  }
+
+  try {
+    var saved = localStorage.getItem('surgalxy-waitlist');
+    if (saved) { done(saved.split(',')); return; }
+  } catch (e) {}
+
+  picks.forEach(function (b) {
+    b.addEventListener('click', function () {
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      var any = chosen().length > 0;
+      form.hidden = !any;
+      note.textContent = any ? idle : 'Tap any you want.';
+    });
+  });
+
+  function send(address, list) {
+    var names = list.map(function (k) { return LABEL[k]; }).join(' + ');
+    var subject = 'Waitlist: ' + names;
+    var body = 'WAITLIST ' + list.join(' ') + ' | ' + address + ' | from surgalxy.com/links';
+    return fetch(WAITLIST.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        service_id: WAITLIST.service,
+        template_id: WAITLIST.template,
+        user_id: WAITLIST.key,
+        template_params: {
+          name: subject, from_name: subject,
+          email: address, from_email: address, reply_to: address,
+          message: body
+        }
+      })
+    }).then(function (r) { if (!r.ok) throw new Error('send failed ' + r.status); });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var list = chosen();
+    var address = email.value.trim();
+    if (form.elements.company.value) { done(list); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      note.textContent = 'That email does not look right.';
+      email.focus();
+      return;
+    }
+    go.disabled = true;
+    go.textContent = 'Sending';
+    send(address, list).then(function () {
+      try { localStorage.setItem('surgalxy-waitlist', list.join(',')); } catch (err) {}
+      done(list);
+    }, function () {
+      go.disabled = false;
+      go.textContent = 'Tell me first';
+      var href = 'mailto:surgalxy@gmail.com?subject=' + encodeURIComponent('Waitlist: ' + list.map(function (k) { return LABEL[k]; }).join(' + '));
+      note.innerHTML = 'That did not send. <a href="' + href + '">Email me instead</a>.';
+    });
+  });
+})();
+</script>
 
 <script id="frag" type="x-shader/x-fragment">
 precision highp float;
